@@ -49,7 +49,9 @@ async def command(m, a, b):
             raise ValueError("Invalid backup")
         archive.restore(db, b["backup"] if a == "restore" else None)
         return {"ok": True}
-    if a == "prefs":
+    if a == "quiet":
+        db.configure(Preferences(**(m.p.dict() | {"quiet": b["quiet"]})))
+    elif a == "prefs":
         prefs = Preferences(**b)
         if m.active and (prefs.target, prefs.native) != (m.p.target, m.p.native):
             raise ValueError("Finish this conversation before switching languages.")

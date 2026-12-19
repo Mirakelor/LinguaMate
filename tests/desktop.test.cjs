@@ -130,6 +130,7 @@ test("desktop · simulated user journey", { timeout: 90000 }, async (t) => {
   await check("Saved");
   await w.getByTitle("Resume check-ins").click();
   await w.getByTitle("Do not disturb").waitFor();
+  await w.getByTitle("Open-Meteo").filter({ hasText: "Shanghai" }).waitFor();
   await page("Memories");
   await check("music");
   await w.getByPlaceholder("What should Momo remember?").fill("Sample memory");
@@ -139,7 +140,7 @@ test("desktop · simulated user journey", { timeout: 90000 }, async (t) => {
   await w.getByPlaceholder("What would you like to follow?").fill("Jazz");
   await click("Follow");
   await click("Refresh");
-  await check("Sample story");
+  await check("Sample story · Jazz");
   await page("Pronunciation");
   await w.getByPlaceholder("Enter a word or sentence").fill("think");
   await click("Practice");

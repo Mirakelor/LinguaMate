@@ -402,17 +402,26 @@ function Interests() {
         className="row wrap"
         onSubmit={async (e) => {
           e.preventDefault();
-          await change("track", { text: topic });
-          set("");
+          if (busy) return;
+          loading(true);
+          try {
+            await change("track", { text: topic });
+            set("");
+          } finally {
+            loading(false);
+          }
         }}
       >
         <input
           placeholder="What would you like to follow?"
+          disabled={busy}
           value={topic}
           required
           onChange={(e) => set(e.target.value)}
         />
-        <button className="primary">Follow</button>
+        <button className="primary" disabled={busy}>
+          Follow
+        </button>
         <button
           type="button"
           disabled={busy}

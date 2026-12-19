@@ -429,7 +429,7 @@ function App() {
                 aria-pressed={p.quiet}
                 title={p.quiet ? "Resume check-ins" : "Do not disturb"}
                 className={p.quiet ? "active" : ""}
-                onClick={() => change("prefs", { ...p, quiet: !p.quiet })}
+                onClick={() => change("quiet", { quiet: !p.quiet })}
               >
                 {p.quiet ? <BellOff /> : <Bell />}
                 {p.quiet ? "Quiet mode" : ""}
