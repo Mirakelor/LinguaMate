@@ -1,0 +1,31 @@
+{
+  "name": "linguamate",
+  "private": true,
+  "type": "module",
+  "author": "LinguaMate",
+  "description": "A personal language companion for everyday conversations",
+  "version": "0.1.0",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "start": "npm run build && electron .",
+    "test": "npm run build && uv run --no-sync pytest -q && node --test tests/*.test.cjs",
+    "format": "prettier --write ui desktop public tests/*.cjs package.json tsconfig.json index.html --print-width 110 && uv run --no-sync ruff format src tests",
+    "check": "tsc --noEmit && uv run --no-sync ruff check src tests && uv run --no-sync vulture src --min-confidence 80",
+    "launcher": "mkdir -p LinguaMate.app/Contents/MacOS && clang -Os -Wall -Wextra -arch arm64 -arch x86_64 desktop/launcher.c -o LinguaMate.app/Contents/MacOS/LinguaMate && codesign --force --sign - LinguaMate.app"
+  },
+  "dependencies": {
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "electron": "^45.8.2",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  }
+}

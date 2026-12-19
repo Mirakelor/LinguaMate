@@ -1,0 +1,27 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.DS_Store
+node_modules/
+.env
+.pytest_cache/
+.ruff_cache/
+.env.*
+!.env.example
+.gradle/
+local.properties
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+release/
+bundle/
+LinguaMate.app/Contents/MacOS/
+LinguaMate.app/Contents/_CodeSignature/

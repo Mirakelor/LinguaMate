@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery</title>
+<link rel="stylesheet" href="mascot.css">
+<link rel="stylesheet" href="preview.css">
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Gallery</h1><a href="index.html">Studio</a></header>
+  
+
+  <h2>Moods</h2>
+  <div class="row" id="row-emotion"></div>
+
+  <h2>Outfits</h2>
+  <div class="row" id="row-outfit"></div>
+
+  <h2>Pairings</h2>
+  <div class="row" id="row-combo"></div>
+</div>
+
+<script src="mascot.js"></script>
+<script>
+  var labels = {
+    neutral: 'Calm', satisfied: 'Content', happy: 'Happy', angry: 'Angry', sad: 'Sad',
+    none: 'None', study: 'Scholar', vacation: 'Sun hat', social: 'Headphones', food: 'Chef',
+    curious: 'Curious', sleepy: 'Sleepy', surprised: 'Surprised',
+    artist: 'Artist', photographer: 'Photographer', sailor: 'Sailor',
+    shy: 'Shy', confident: 'Confident', worried: 'Worried', playful: 'Playful', focused: 'Focused',
+    skater: 'Skater', skier: 'Skier', surfer: 'Surfer', climber: 'Mountaineer', dancer: 'Dancer', singer: 'Singer', therapist: 'Therapist'
+  };
+  function cell(host, emotion, outfit, cap) {
+    var d = document.createElement('div');
+    d.className = 'cell';
+    d.innerHTML = '<div class="box"></div><div class="cap">' + cap + '</div>';
+    host.appendChild(d);
+    Mascot.create(d.querySelector('.box'), { emotion: emotion, outfit: outfit });
+  }
+  var re = document.getElementById('row-emotion');
+  Mascot.EMOTIONS.forEach(function (e) { cell(re, e, 'none', '<b>' + labels[e] + '</b>'); });
+
+  var ro = document.getElementById('row-outfit');
+  Mascot.OUTFITS.forEach(function (o) { cell(ro, 'neutral', o, '<b>' + labels[o] + '</b>'); });
+
+  var rc = document.getElementById('row-combo');
+  [['happy','study'],['satisfied','social'],['sad','vacation'],['angry','food'], ['curious','artist'], ['surprised','photographer'], ['sleepy','sailor'],
+    ['playful', 'skater'], ['focused', 'skier'], ['confident', 'surfer'], ['worried', 'climber'], ['happy', 'dancer'], ['shy', 'singer'], ['curious', 'therapist']].forEach(function (c) {
+    cell(rc, c[0], c[1], '<b>' + labels[c[0]] + '</b> + ' + labels[c[1]]);
+  });
+</script>
+</body>
+</html>

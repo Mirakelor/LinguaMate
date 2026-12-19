@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinguaMate</title>
+<link rel="stylesheet" href="mascot.css">
+<link rel="stylesheet" href="preview.css">
+</head>
+<body>
+<div class="wrap">
+  <header><h1>LinguaMate</h1><a href="states.html">Gallery</a></header>
+  
+
+  <div class="grid">
+    <div class="stage">
+      <div class="box" id="stage"></div>
+
+    </div>
+
+    <div class="panel">
+      <div class="card">
+        <h2>Mood</h2>
+        <div class="btns" id="emotions"></div>
+      </div>
+
+      <div class="card">
+        <h2>Outfit</h2>
+        <div class="btns" id="outfits"></div>
+      </div>
+
+      <div class="card">
+        <h2>Gesture</h2>
+        <div class="btns" id="gestures"></div>
+      </div>
+      <div class="card">
+        <div class="btns">
+          <button id="speak">Speaking</button>
+          <button id="demo" aria-pressed="false">Auto-play</button>
+        </div>
+        
+      </div>
+
+
+    </div>
+  </div>
+</div>
+
+<script src="mascot.js"></script>
+<script>
+  var mascot = Mascot.create('#stage');
+  var labels = {
+    idle: 'Relax', handoff: 'Offer turn', listen: 'Listen', wait: 'Wait', nod: 'Nod',
+    neutral: 'Calm', satisfied: 'Content', happy: 'Happy', angry: 'Angry', sad: 'Sad',
+    none: 'None', study: 'Scholar', vacation: 'Sun hat', social: 'Headphones', food: 'Chef',
+    curious: 'Curious', sleepy: 'Sleepy', surprised: 'Surprised',
+    artist: 'Artist', photographer: 'Photographer', sailor: 'Sailor',
+    shy: 'Shy', confident: 'Confident', worried: 'Worried', playful: 'Playful', focused: 'Focused',
+    skater: 'Skater', skier: 'Skier', surfer: 'Surfer', climber: 'Mountaineer', dancer: 'Dancer', singer: 'Singer', therapist: 'Therapist'
+  };
+
+  function render() {
+    var s = mascot.getState();
+    Array.prototype.forEach.call(document.querySelectorAll('button[data-k]'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-k') === s[b.getAttribute('data-g')]);
+    });
+    document.getElementById('speak').setAttribute('aria-pressed', s.speaking);
+  }
+
+  function build(hostId, group, list) {
+    var host = document.getElementById(hostId);
+    list.forEach(function (v) {
+      var b = document.createElement('button');
+      b.textContent = labels[v];
+      b.setAttribute('data-g', group);
+      b.setAttribute('data-k', v);
+      b.onclick = function () {
+        if (group === 'gesture') mascot.setGesture(v);
+        else if (group === 'emotion') mascot.setEmotion(v);
+        else mascot.setOutfit(v);
+        render();
+      };
+      host.appendChild(b);
+    });
+  }
+  build('emotions', 'emotion', Mascot.EMOTIONS);
+  build('gestures', 'gesture', Mascot.GESTURES);
+  build('outfits', 'outfit', Mascot.OUTFITS);
+
+  document.getElementById('speak').onclick = function () {
+    mascot.setSpeaking(!mascot.getState().speaking);
+    render();
+  };
+
+  var timer = null;
+  var combos = [['happy', 'study'], ['satisfied', 'social'], ['sad', 'vacation'], ['angry', 'food'],
+               ['happy', 'vacation'], ['satisfied', 'study'], ['sad', 'none'], ['happy', 'social'],
+               ['curious', 'artist'], ['surprised', 'photographer'], ['sleepy', 'sailor'],
+    ['playful', 'skater'], ['focused', 'skier'], ['confident', 'surfer'], ['worried', 'climber'], ['happy', 'dancer'], ['shy', 'singer'], ['curious', 'therapist']];
+  var i = 0;
+  document.getElementById('demo').onclick = function () {
+    if (timer) { clearInterval(timer); timer = null; this.setAttribute('aria-pressed', false); return; }
+    this.setAttribute('aria-pressed', true);
+    timer = setInterval(function () {
+      var c = combos[i++ % combos.length];
+      mascot.setEmotion(c[0]).setOutfit(c[1]);
+      render();
+    }, 1600);
+  };
+
+  render();
+</script>
+
+</body>
+</html>

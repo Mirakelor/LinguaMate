@@ -1,0 +1,40 @@
+appId: app.linguamate.desktop
+productName: LinguaMate
+asar: true
+directories:
+  output: release
+files:
+  - desktop/*.cjs
+  - package.json
+  - "!node_modules/**/*"
+extraResources:
+  - from: bundle/linguamate-service
+    to: service
+  - from: dist
+    to: dist
+artifactName: "LinguaMate-${version}-${os}-${arch}.${ext}"
+mac:
+  icon: LinguaMate.app/Contents/Resources/Momo.icns
+  category: public.app-category.education
+  target: dmg
+  identity: "-"
+  hardenedRuntime: false
+  extendInfo:
+    NSMicrophoneUsageDescription: Enable voice conversations and pronunciation practice.
+    NSCameraUsageDescription: Share your camera with Momo during a call.
+    NSAudioCaptureUsageDescription: Include system audio when you choose to share a screen with sound.
+win:
+  icon: public/icon.png
+  target: nsis
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+linux:
+  icon: public/icon.png
+  executableName: linguamate
+  category: Education
+  maintainer: LinguaMate <63326519+Mirakelor@users.noreply.github.com>
+  target:
+    - AppImage
+    - deb

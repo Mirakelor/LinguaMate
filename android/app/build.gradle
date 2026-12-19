@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.application' version '8.10.1'
+    id 'com.chaquo.python' version '17.2.0'
+}
+android {
+    namespace 'app.linguamate.mobile'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.linguamate.mobile'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+        ndk { abiFilters 'arm64-v8a', 'x86_64' }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/webAssets')
+    sourceSets.main.res.srcDir layout.buildDirectory.dir('generated/iconRes')
+}
+chaquopy {
+    defaultConfig {
+        version = "3.13"
+        pip { install "-r", "requirements.txt" }
+    }
+    sourceSets {
+        main { srcDir "../../src" }
+    }
+}
+def bundleUI = tasks.register("bundleUI", Sync) {
+    from("../../dist") { into "dist" }
+    into layout.buildDirectory.dir("generated/webAssets")
+    doFirst { if (!file("../../dist/index.html").exists()) throw new GradleException("Run npm run build first") }
+}
+def icon = tasks.register("copyIcon", Sync) {
+    from "../../public/icon.png"
+    into layout.buildDirectory.dir("generated/iconRes/drawable-nodpi")
+}
+tasks.named("preBuild").configure { dependsOn bundleUI,icon }

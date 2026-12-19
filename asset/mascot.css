@@ -1,0 +1,227 @@
+.mascot {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Each garment replaces the fur silhouette in the breathing torso. */
+.mascot { --fabric: #637e76; --seam: rgb(42 47 49 / .24); }
+.mascot[data-outfit="study"] { --fabric: #49586a; }
+.mascot[data-outfit="vacation"] { --fabric: #86b9a6; }
+.mascot[data-outfit="social"] { --fabric: #657975; }
+.mascot[data-outfit="food"] { --fabric: #eee4cf; }
+.mascot[data-outfit="artist"] { --fabric: #a4aaa0; }
+.mascot[data-outfit="photographer"] { --fabric: #b19a76; }
+.mascot[data-outfit="sailor"] { --fabric: #ede8d6; }
+.mascot[data-outfit="skater"] { --fabric: #bb8363; }
+.mascot[data-outfit="skier"] { --fabric: #679799; }
+.mascot[data-outfit="surfer"] { --fabric: #3a6265; }
+.mascot[data-outfit="climber"] { --fabric: #aa9b73; }
+.mascot[data-outfit="singer"] { --fabric: #414a5b; }
+.mascot[data-outfit="therapist"] { --fabric: #79968a; }
+.mascot .sleeve { fill: var(--fabric); }
+.mascot:not([data-outfit="none"]) .fur,
+.mascot[data-outfit="none"] :is(.clothes,.sleeve),
+.mascot[data-outfit="dancer"] :is(.clothes,.sleeve) { display: none; }
+
+.mascot .body        { transform-origin: 200px 404px; }
+.mascot .torso       { transform-origin: 200px 404px; }
+.mascot .head        { transform-origin: 200px 272px; }
+.mascot .ear-l       { transform-origin: 132px 174px; }
+.mascot .ear-r       { transform-origin: 268px 174px; }
+.mascot .arm-l       { transform-origin: 142px 296px; }
+.mascot .arm-r       { transform-origin: 258px 296px; }
+.mascot .tail-emotion,
+.mascot .tail-idle   { transform-origin: 0 0; }
+.mascot .lid-top,
+.mascot .lid-bottom  { transform-origin: 150px 197px; }
+.mascot .eye-r .lid-top,
+.mascot .eye-r .lid-bottom { transform-origin: 250px 197px; }
+.mascot .brow-l      { transform-origin: 152px 166px; }
+.mascot .brow-r      { transform-origin: 248px 166px; }
+.mascot .pupil       { transform-origin: 150px 199px; }
+.mascot .eye-r .pupil { transform-origin: 250px 199px; }
+.mascot .mouth       { transform-origin: 200px 240px; }
+
+.mascot .body, .mascot .head, .mascot .ear, .mascot .arm,
+.mascot .tail-emotion, .mascot .lid-top, .mascot .lid-bottom,
+.mascot .brow, .mascot .pupil {
+  transition: transform .45s cubic-bezier(.34, 1.5, .64, 1);
+}
+.mascot .mouth, .mascot .eye-white, .mascot .pupil, .mascot .eye-happy,
+.mascot .cheek, .mascot .mark, .mascot .outfit {
+  transition: opacity .28s ease;
+}
+
+.mascot .lid-top     { transform: translateY(-48px); }
+.mascot .lid-bottom  { transform: translateY(28px); }
+.mascot .eye-happy   { opacity: 0; }
+.mascot .mouth       { opacity: 0; }
+.mascot .mouth-neutral { opacity: 1; }
+.mascot .cheek       { opacity: .5; }
+.mascot .mark        { opacity: 0; }
+.mascot .outfit      { opacity: 0; }
+.mascot .arm-l       { transform: rotate(16deg); }
+.mascot .arm-r       { transform: rotate(-16deg); }
+
+.mascot .torso     { animation: m-breathe 3.8s ease-in-out infinite; }
+.mascot .tail-idle { animation: m-sway 3.2s ease-in-out infinite; }
+.mascot .lid-blink { animation: m-blink 5.2s infinite; }
+
+@keyframes m-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, 1.03); } }
+@keyframes m-sway    { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes m-blink   { 0%, 93%, 100% { transform: translateY(0); } 96% { transform: translateY(48px); } }
+@keyframes m-hop     { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+@keyframes m-wag     { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+@keyframes m-shake   { from { transform: translateX(-1.5px) rotate(-1deg); } to { transform: translateX(1.5px) rotate(1deg); } }
+@keyframes m-talk    { from { transform: scale(1, .35); } to { transform: scale(1, 1.15); } }
+@keyframes m-pop     { 0% { transform: scale(1); } 35% { transform: scale(1.06); } 100% { transform: scale(1); } }
+
+.mascot[data-emotion="satisfied"] .lid-bottom    { transform: translateY(20px); }
+.mascot[data-emotion="satisfied"] .mouth-neutral { opacity: 0; }
+.mascot[data-emotion="satisfied"] .mouth-satisfied { opacity: 1; }
+.mascot[data-emotion="satisfied"] .cheek         { opacity: .8; }
+.mascot[data-emotion="satisfied"] .head          { transform: rotate(-3deg) translateY(2px); }
+.mascot[data-emotion="satisfied"] .ear-l         { transform: rotate(-6deg); }
+.mascot[data-emotion="satisfied"] .ear-r         { transform: rotate(6deg); }
+.mascot[data-emotion="satisfied"] .body          { transform: translateY(3px); }
+.mascot[data-emotion="satisfied"] .tail-idle     { animation-duration: 2.2s; }
+
+.mascot[data-emotion="happy"] .eye-white,
+.mascot[data-emotion="happy"] .pupil     { opacity: 0; }
+.mascot[data-emotion="happy"] .eye-happy { opacity: 1; }
+.mascot[data-emotion="happy"] .mouth-neutral { opacity: 0; }
+.mascot[data-emotion="happy"] .mouth-happy    { opacity: 1; }
+.mascot[data-emotion="happy"] .cheek     { opacity: .95; }
+.mascot[data-emotion="happy"] .ear-l     { transform: translateY(-4px) rotate(10deg); }
+.mascot[data-emotion="happy"] .ear-r     { transform: translateY(-4px) rotate(-10deg); }
+.mascot[data-emotion="happy"] .arm-l     { transform: rotate(150deg); }
+.mascot[data-emotion="happy"] .arm-r     { transform: rotate(-150deg); }
+.mascot[data-emotion="happy"] .body      { animation: m-hop .62s ease-in-out infinite alternate; }
+.mascot[data-emotion="happy"] .tail-idle { animation: m-wag .32s ease-in-out infinite alternate; }
+
+.mascot[data-emotion="angry"] .lid-top   { transform: translateY(-30px) rotate(16deg); }
+.mascot[data-emotion="angry"] .eye-r .lid-top { transform: translateY(-30px) rotate(-16deg); }
+.mascot[data-emotion="angry"] .brow-l    { transform: rotate(16deg) translateY(6px); }
+.mascot[data-emotion="angry"] .brow-r    { transform: rotate(-16deg) translateY(6px); }
+.mascot[data-emotion="angry"] .pupil     { transform: scale(.82); }
+.mascot[data-emotion="angry"] .mouth-neutral { opacity: 0; }
+.mascot[data-emotion="angry"] .mouth-angry   { opacity: 1; }
+.mascot[data-emotion="angry"] .cheek     { opacity: 0; }
+.mascot[data-emotion="angry"] .ear-l     { transform: rotate(-26deg) translateY(6px); }
+.mascot[data-emotion="angry"] .ear-r     { transform: rotate(26deg) translateY(6px); }
+.mascot[data-emotion="angry"] .arm-l     { transform: rotate(4deg); }
+.mascot[data-emotion="angry"] .arm-r     { transform: rotate(-4deg); }
+.mascot[data-emotion="angry"] .head      { transform: rotate(-2deg) translateY(4px); }
+.mascot[data-emotion="angry"] .body      { animation: m-shake .18s ease-in-out 4 alternate; }
+
+.mascot[data-emotion="sad"] .lid-top     { transform: translateY(-26px); }
+.mascot[data-emotion="sad"] .brow-l      { transform: rotate(-16deg) translateY(-2px); }
+.mascot[data-emotion="sad"] .brow-r      { transform: rotate(16deg) translateY(-2px); }
+.mascot[data-emotion="sad"] .pupil       { transform: translateY(4px); }
+.mascot[data-emotion="sad"] .mouth-neutral { opacity: 0; }
+.mascot[data-emotion="sad"] .mouth-sad     { opacity: 1; }
+.mascot[data-emotion="sad"] .cheek       { opacity: .25; }
+.mascot[data-emotion="sad"] .ear-l       { transform: rotate(-38deg) translateY(10px); }
+.mascot[data-emotion="sad"] .ear-r       { transform: rotate(38deg) translateY(10px); }
+.mascot[data-emotion="sad"] .arm-l       { transform: rotate(-6deg) translateY(4px); }
+.mascot[data-emotion="sad"] .arm-r       { transform: rotate(6deg) translateY(4px); }
+.mascot[data-emotion="sad"] .head        { transform: translateY(8px) rotate(2deg); }
+.mascot[data-emotion="sad"] .body        { transform: translateY(6px) scale(1, .96); }
+.mascot[data-emotion="sad"] .tail-emotion { transform: rotate(30deg); }
+.mascot[data-emotion="sad"] .tail-idle   { animation-duration: 5.2s; }
+
+.mascot[data-outfit="study"] .arm-l { transform: rotate(-23deg); }
+.mascot[data-outfit="study"] .eye { transform: translateY(-2px); }
+.mascot[data-outfit="artist"] .arm-r { transform: rotate(-6deg); }
+.mascot[data-emotion="curious"] .head { transform: rotate(-8deg); }
+.mascot[data-emotion="curious"] .brow-r { transform: translateY(-9px); }
+.mascot[data-emotion="curious"] .pupil { transform: translate(-5px,-3px); }
+.mascot[data-emotion="sleepy"] .lid-top { transform: translateY(-17px); }
+.mascot[data-emotion="sleepy"] .head { transform: rotate(5deg) translateY(5px); }
+.mascot[data-emotion="sleepy"] .ear-r { transform: rotate(19deg); }
+.mascot[data-emotion="surprised"] .brow { transform: translateY(-10px); }
+.mascot[data-emotion="surprised"] .pupil { transform: scale(.67); }
+.mascot[data-emotion="surprised"] .mouth-neutral,
+.mascot[data-emotion="sleepy"] .mouth-neutral { opacity: 0; }
+.mascot[data-emotion="surprised"] .mouth-round,
+.mascot[data-emotion="sleepy"] .mouth-round { opacity: 1; }
+.mascot[data-emotion="sleepy"] .mouth-round { transform: scale(.7); }
+.mascot[data-outfit="artist"] .outfit-artist,
+.mascot[data-outfit="photographer"] .outfit-photographer,
+.mascot[data-outfit="sailor"] .outfit-sailor { opacity: 1; }
+
+.mascot[data-emotion="shy"] .head { transform: rotate(6deg) translateY(4px); }
+.mascot[data-emotion="shy"] .cheek { opacity: 1; }
+.mascot[data-emotion="shy"] .pupil { transform: translate(-5px,4px); }
+.mascot[data-emotion="confident"] .head { transform: translateY(-4px) rotate(-3deg); }
+.mascot[data-emotion="confident"] .brow-l { transform: rotate(12deg) translateY(3px); }
+.mascot[data-emotion="worried"] .brow-l { transform: rotate(-20deg); }
+.mascot[data-emotion="worried"] .brow-r { transform: rotate(20deg); }
+.mascot[data-emotion="worried"] .ear-r { transform: rotate(23deg); }
+.mascot[data-emotion="playful"] .eye-r .eye-white,
+.mascot[data-emotion="playful"] .eye-r .pupil { opacity: 0; }
+.mascot[data-emotion="playful"] .eye-r .eye-happy { opacity: 1; }
+.mascot[data-emotion="playful"] .head { transform: rotate(-6deg); }
+.mascot[data-emotion="focused"] .brow-l { transform: rotate(12deg); }
+.mascot[data-emotion="focused"] .brow-r { transform: rotate(-12deg); }
+.mascot[data-emotion="focused"] .pupil { transform: translateY(3px) scale(.85); }
+.mascot:is([data-emotion="worried"],[data-emotion="confident"],[data-emotion="playful"]) .mouth-neutral { opacity: 0; }
+.mascot[data-emotion="worried"] .mouth-worry,
+.mascot:is([data-emotion="confident"],[data-emotion="playful"]) .mouth-smirk { opacity: 1; }
+.mascot[data-emotion="focused"] .mouth-neutral { opacity: 1; transform: scale(.72,.3); }
+.mascot:is([data-outfit="dancer"],[data-outfit="singer"],[data-outfit="sailor"]) .neck-scarf,
+.mascot[data-outfit="dancer"] .bare-feet { opacity: 0; }
+.mascot[data-emotion="satisfied"] .lid-bottom { transform: translateY(12px); }
+.mascot[data-emotion="confident"] .eye-l .lid-top { transform: translateY(-29px); }
+.mascot[data-emotion="shy"] .mouth-neutral { transform: scale(.62,.75) translateX(-4px); }
+.mascot[data-emotion="worried"] .pupil { transform: translate(1px,-4px) scale(.82); }
+.mascot[data-emotion="focused"] .ear-l { transform: rotate(9deg); }
+.mascot[data-emotion="focused"] .ear-r { transform: rotate(-9deg); }
+.mascot[data-emotion="surprised"] .ear-l { transform: rotate(12deg); }
+.mascot[data-emotion="surprised"] .ear-r { transform: rotate(-12deg); }
+.mascot[data-outfit="dancer"] .arm-l { transform: rotate(125deg); }
+.mascot[data-outfit="dancer"] .arm-r { transform: rotate(-73deg); }
+.mascot[data-outfit="skater"] .arm-l { transform: rotate(60deg); }
+.mascot[data-outfit="skater"] .arm-r { transform: rotate(-65deg); }
+.mascot:is([data-outfit="surfer"],[data-outfit="climber"],[data-outfit="singer"]) .arm-r { transform: none; }
+.mascot[data-outfit="therapist"] .arm-l { transform: rotate(-24deg); }
+.mascot[data-outfit="skier"] .arm-l { transform: rotate(36deg); }
+.mascot[data-outfit="skier"] .arm-r { transform: rotate(-36deg); }
+.mascot[data-outfit="skater"] .outfit-skater,
+.mascot[data-outfit="skier"] .outfit-skier,
+.mascot[data-outfit="surfer"] .outfit-surfer,
+.mascot[data-outfit="climber"] .outfit-climber,
+.mascot[data-outfit="dancer"] .outfit-dancer,
+.mascot[data-outfit="singer"] .outfit-singer,
+.mascot[data-outfit="therapist"] .outfit-therapist { opacity: 1; }
+
+.mascot[data-speaking="true"] .mouth      { opacity: 0; }
+.mascot[data-speaking="true"] .mouth-talk { opacity: 1; animation: m-talk .24s ease-in-out infinite alternate; }
+
+.mascot[data-outfit="study"]    .outfit-study,
+.mascot[data-outfit="vacation"] .outfit-vacation,
+.mascot[data-outfit="social"]   .outfit-social,
+.mascot[data-outfit="food"]     .outfit-food { opacity: 1; }
+
+/* Keep the dessert level as the free paw gestures. */
+.mascot[data-outfit="food"] .arm-r { transform: none; }
+
+.mascot.is-pop { animation: m-pop .42s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot, .mascot * { animation: none !important; }
+  .mascot * { transition-duration: .01s !important; }
+}
+
+.mascot .open-paw { display: none; }
+.mascot[data-gesture="handoff"] .arm-l { transform: rotate(83deg); }
+.mascot[data-gesture="handoff"] .open-paw { display: block; }
+.mascot[data-gesture="handoff"] .pupil { transform: translateY(-3px); }
+.mascot[data-gesture="listen"] .head { transform: translate(-3px,4px) rotate(-5deg); }
+.mascot[data-gesture="listen"] .ear-l { transform: rotate(-17deg); }
+.mascot[data-gesture="wait"] .head { transform: rotate(-3deg) translateY(4px); }
+.mascot[data-gesture="wait"] .arm-l { transform: rotate(9deg) translateY(3px); }
+.mascot[data-gesture="nod"] .head { animation: mascot-nod .64s ease-in-out; }
+@keyframes mascot-nod { 42% { transform: translateY(7px) rotate(4deg); } }
