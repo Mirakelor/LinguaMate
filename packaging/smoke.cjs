@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { tmpdir } = require("node:os");
 const assert = require("node:assert/strict");
+const windows = require("../tests/windows.cjs");
 
 (async () => {
   if (process.env.GITHUB_ACTIONS !== "true") throw Error("Run only on a hosted build machine");
@@ -32,8 +33,7 @@ const assert = require("node:assert/strict");
   });
   try {
     assert.ok(await app.evaluate(({ app }) => app.isPackaged));
-    const page = await app.firstWindow({ timeout: 45000 });
-    const win = page.url().includes("#pet") ? app.windows().find((p) => p !== page) : page;
+    const { main: win } = await windows(app, 45000);
     await win.getByLabel("My native language").selectOption("es", { timeout: 30000 });
     await win.getByLabel("I want to learn").selectOption("fr");
     await win.getByRole("button", { name: "Get started" }).click();

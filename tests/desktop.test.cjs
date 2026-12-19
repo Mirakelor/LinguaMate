@@ -4,6 +4,7 @@ const { _electron: electron } = require("playwright-core");
 const { mkdtempSync, rmSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const path = require("node:path");
+const windows = require("./windows.cjs");
 test("desktop · simulated user journey", { timeout: 90000 }, async (t) => {
   const dir = mkdtempSync(path.join(tmpdir(), "linguamate-test-"));
   const app = await electron.launch({
@@ -16,21 +17,8 @@ test("desktop · simulated user journey", { timeout: 90000 }, async (t) => {
     rmSync(dir, { recursive: true, force: true });
   });
   const errors = [];
+  const { main: w, pet } = await windows(app);
   for (const page of app.windows()) page.on("pageerror", (e) => errors.push(e.message));
-  await app.firstWindow();
-  let w;
-  for (let i = 0; i < 60; i++) {
-    w = app.windows().find((p) => p.url().startsWith("http") && !p.url().includes("#pet"));
-    if (w) break;
-    await new Promise((r) => setTimeout(r, 200));
-  }
-  assert.ok(
-    w,
-    app
-      .windows()
-      .map((p) => p.url())
-      .join(" "),
-  );
   w.setDefaultTimeout(6000);
   const button = (name) => w.getByRole("button", { name, exact: true }).first();
   const click = (name) => button(name).click();
@@ -171,8 +159,6 @@ test("desktop · simulated user journey", { timeout: 90000 }, async (t) => {
   await w.locator("[title=Interpret]").click();
   await click("Play sample");
   await check("I think I like music.");
-  const pet = app.windows().find((p) => p.url().includes("#pet"));
-  assert.ok(pet);
   await app.evaluate(({ BrowserWindow }) =>
     BrowserWindow.getAllWindows()
       .find((w) => !w.webContents.getURL().includes("#pet"))
@@ -195,7 +181,7 @@ test("background invitation and simulated MOSS media frames", { timeout: 60000 }
     await app.close();
     rmSync(dir, { recursive: true, force: true });
   });
-  await app.firstWindow();
+  const { main, pet } = await windows(app);
   const until = async (fn) => {
     for (let i = 0; i < 100; i++) {
       if (await fn()) return;
@@ -203,9 +189,6 @@ test("background invitation and simulated MOSS media frames", { timeout: 60000 }
     }
     assert.fail("timeout " + fn);
   };
-  await until(() => app.windows().find((w) => w.url().includes("#pet")));
-  const pet = app.windows().find((w) => w.url().includes("#pet")),
-    main = app.windows().find((w) => !w.url().includes("#pet"));
   main.setDefaultTimeout(7000);
   await main.getByLabel("My native language").selectOption("zh");
   await main.getByLabel("I want to learn").selectOption("en");
