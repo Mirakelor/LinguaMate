@@ -1,0 +1,5 @@
+extends: packaging/desktop.yml
+mac:
+  identity: "-"
+  hardenedRuntime: false
+  notarize: false

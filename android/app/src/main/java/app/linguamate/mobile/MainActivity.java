@@ -8,12 +8,15 @@ import android.content.pm.PackageManager;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.*;
+import android.speech.tts.TextToSpeech;
 import android.util.Base64;
 import android.view.*;
 import android.webkit.*;
 import android.widget.TextView;
+import android.widget.Toast;
 import java.io.*;
 import java.util.ArrayList;
+import java.util.Locale;
 
 public final class MainActivity extends Activity {
     private MateApp app;
@@ -22,6 +25,9 @@ public final class MainActivity extends Activity {
     private PermissionRequest media;
     private ValueCallback<Uri[]> picker;
     private byte[] pending;
+    private TextToSpeech reader;
+    private boolean ready;
+    private Runnable pendingSpeech;
     private static final int MEDIA=10, OPEN=11, SAVE=12, NOTIFY=13;
 
     @Override public void onCreate(Bundle state) {
@@ -119,6 +125,32 @@ public final class MainActivity extends Activity {
     }
 
     private final class Device {
+        @JavascriptInterface public void speak(String text,String lang,float speed){
+            runOnUiThread(()->{
+                if(!app.visible || web==null)return;
+                pendingSpeech=()->{
+                    if(reader.setLanguage(Locale.forLanguageTag(lang)) < 0 ||
+                       reader.setSpeechRate(speed)==TextToSpeech.ERROR ||
+                       reader.speak(text,TextToSpeech.QUEUE_FLUSH,null,"practice")==TextToSpeech.ERROR)
+                        Toast.makeText(MainActivity.this,"Check the voice for this language in Android settings.",Toast.LENGTH_LONG).show();
+                };
+                if(ready){pendingSpeech.run();pendingSpeech=null;}
+                else if(reader==null){
+                    reader=new TextToSpeech(MainActivity.this,status->runOnUiThread(()->{
+                        if(reader==null)return;
+                        ready=status==TextToSpeech.SUCCESS;
+                        if(ready){
+                            if(pendingSpeech!=null)pendingSpeech.run();
+                        }else{
+                            reader.shutdown();
+                            reader=null;
+                            Toast.makeText(MainActivity.this,"Android text-to-speech is unavailable.",Toast.LENGTH_LONG).show();
+                        }
+                        pendingSpeech=null;
+                    }));
+                }
+            });
+        }
         @JavascriptInterface public boolean hasKeys(){return app.hasKeys();}
         @JavascriptInterface public boolean saveKeys(String value){
             try {app.save(value);return true;} catch(Exception e){return false;}
@@ -166,8 +198,15 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onResume(){super.onResume();app.visible=true;getSystemService(NotificationManager.class).cancel(42);}
-    @Override protected void onStop(){app.visible=false;signal("lm-pause",true);super.onStop();}
+    @Override protected void onStop(){
+        app.visible=false;
+        pendingSpeech=null;
+        if(ready)reader.stop();
+        signal("lm-pause",true);
+        super.onStop();
+    }
     @Override protected void onDestroy(){
+        if(reader!=null){reader.shutdown();reader=null;}
         if(web!=null){web.removeJavascriptInterface("LMNative");web.destroy();web=null;}
         super.onDestroy();
     }

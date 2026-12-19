@@ -67,6 +67,7 @@ export function beginSession() {
   session = crypto.randomUUID();
 }
 export function say(text: string, lang: string, speed = 1) {
+  if (window.LMNative) return window.LMNative.speak(text, lang, speed);
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang;

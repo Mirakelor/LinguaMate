@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      developer_id:
+        description: Sign with Developer ID and submit the macOS app to Apple for notarization
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -64,9 +69,28 @@ jobs:
           --collect-data certifi --collect-data tzdata --copy-metadata recurring-ical-events
           --copy-metadata icalendar packaging/service.py
       - name: Build installer
-        run: npx --yes electron-builder@26.18.0 --config packaging/desktop.yml --publish never
+        if: runner.os != 'macOS' || !inputs.developer_id
+        run: npx --yes electron-builder@26.18.0 --config packaging/adhoc.yml --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Sign and notarize macOS for distribution
+        if: runner.os == 'macOS' && inputs.developer_id
+        env:
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          : "${CSC_LINK:?}" "${CSC_KEY_PASSWORD:?}" "${APPLE_ID:?}" "${APPLE_TEAM_ID:?}" "${APPLE_APP_SPECIFIC_PASSWORD:?}"
+          npx --yes electron-builder@26.18.0 --config packaging/desktop.yml --publish never
+          xcrun stapler validate release/mac*/LinguaMate.app
+          spctl --assess --type execute release/mac*/LinguaMate.app
+      - name: Check macOS signature and disk image
+        if: runner.os == 'macOS'
+        run: |
+          codesign --verify --deep --strict --verbose=2 release/mac*/LinguaMate.app
+          hdiutil verify release/*.dmg
       - name: Launch the packaged app on hosted runner
         run: ${{ runner.os == 'Linux' && 'xvfb-run -a node packaging/smoke.cjs' || 'node packaging/smoke.cjs' }}
       - uses: actions/upload-artifact@v4

@@ -6,7 +6,7 @@ Each learning language has its own conversations, library, reviews and progress.
 
 ## Packaged builds
 
-Download a build from the artifacts of a successful **LinguaMate builds** run in GitHub Actions. Each artifact includes a local Python service and the interface. There is no web deployment. For live calls, enter your own provider keys in **Settings → On this device**, then quit and reopen. Desktop uses the system credential store and Android uses Android Keystore. Linux needs an unlocked keyring. Source checkouts use the local environment instead.
+Download a package from [Releases](https://github.com/Mirakelor/LinguaMate/releases). Verify the file against `SHA256SUMS.txt`. Each package includes a local Python service and the interface. There is no web deployment. For live calls, enter your own provider keys in **Settings → On this device**, then quit and reopen. Desktop uses the system credential store and Android uses Android Keystore. Linux needs an unlocked keyring. Source checkouts use the local environment instead.
 
 - macOS builds use local ad hoc signing. The DMG has no Apple notarization. The Windows NSIS installer has no publisher signature. Linux builds include an AppImage and a Debian package.
 - Android builds are debug APKs for ARM64 and x86-64, Android 8 or newer. A new debug signing key may require removing the previous build before updating. Back up your profile first. Store distribution requires a persistent signing key.
@@ -55,4 +55,6 @@ Run `npm run check` for TypeScript, Ruff and Vulture. Run `npm test` to build th
 
 On macOS, `uv run python tests/live_smoke.py en fr` synthesizes short samples and sends them to the live providers using your quota. Omit the language codes for all samples. This requires the corresponding system voices. Synthetic speech cannot measure microphone quality, echo or long-term check-in timing.
 
-The build workflow runs the test suite before packaging. Desktop smoke tests launch the unpacked bundle on hosted runners with disposable profiles. The Android job builds with JDK 17 and Gradle 8.14.3, checks the APK signature and opens the first-run screen on an emulator.
+The build workflow runs the test suite before packaging. Desktop smoke tests launch the unpacked bundle on hosted runners with disposable profiles. The Android job uses JDK 17 and Gradle 8.14.3, checks the APK signature and exercises onboarding, an offline call and settings on an emulator.
+
+The manual **Developer ID** option is for macOS distribution. Configure the repository secrets `MAC_CSC_LINK` (base64 PKCS#12), `MAC_CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_TEAM_ID` and `APPLE_APP_SPECIFIC_PASSWORD` before selecting it. This sends the signed application to Apple for notarization, then checks the ticket and Gatekeeper assessment. Automatic builds never request those credentials.

@@ -12,7 +12,7 @@ Only save words, schedule check-ins or track interests on explicit request. Use 
 ANALYZE = """Translate into the native language. For Momo's own turns, provide only translation and one useful verbatim highlight. For the learner, correct actual errors only. Give natural, informal and advanced alternatives in the target language preserving meaning. Explain differences in register briefly in plain English. Use the learner's native language only for the translation field. Highlight an original phrase worth keeping.
 Where there is enough evidence, score Grammar, Vocabulary, Naturalness, Coherence and Communication from 0 to 100. Never infer pronunciation from text. For distress set sensitive=true. Choose emotion from neutral, happy, curious, worried, satisfied, playful, sad.
 Use correction only for actual grammatical errors. List applicable grammar categories from grammar_tags. In usage_note, briefly explain in English where native speakers would use the expression. Never mark a valid but less idiomatic phrase as a grammar error.
-In correct list the exact entries from words that the learner used correctly. Also list prompted ones in prompted.
+In correct list the exact entries from words that the learner used correctly. Only mark them prompted if previous_prompt gave the answer or directly requested the word. A due card or a topical question is not a prompt.
 Only remember explicit, useful facts. Never store credentials or sensitive identifiers. Use English categories exactly: About me, Goals, Habits, Conversation, Support, Learning, People, Interests, Recent interests, Shared moments, Follow-up. Write memory notes in English.
 Put a follow_up ID from the supplied list in resolved_followups only when this learner explicitly answers that check-in or says it is finished. A greeting, deferral or unrelated response does not resolve anything.
 Use replaces with an existing memory ID for updates. For Follow-up set when to an appropriate local ISO datetime. Update finished plans to Shared moments. Give casual one-off mentions low confidence."""
@@ -313,6 +313,22 @@ class Mate:
                         memory = self.db.one(invite["origin"], "memory")
                         if not memory["done"] and memory["updated"] <= invite["at"]:
                             follow_ups[memory["id"]] = memory["text"]
+            previous = (
+                next(
+                    (
+                        r
+                        for r in self.db.rows("turn", 20)
+                        if r["id"] < i
+                        and r.get("session") == turn["session"]
+                        and not r.get("reference")
+                        and not r.get("interpret")
+                    ),
+                    None,
+                )
+                if words and role == "user"
+                else None
+            )
+            prompt = previous["text"] if previous and previous["role"] == "mate" else ""
             notes = await self.api.ask(
                 Notes,
                 instructions,
@@ -320,6 +336,7 @@ class Mate:
                     role=role,
                     text=text,
                     words=words,
+                    previous_prompt=prompt,
                     grammar_tags=GRAMMAR,
                     follow_ups=follow_ups,
                     profile=await self.context(text),
@@ -329,18 +346,11 @@ class Mate:
                 return
             if role == "user":
                 if language == self.p.target:
-                    previous = next(
-                        (
-                            r
-                            for r in self.db.rows("turn", 20)
-                            if r["id"] < i
-                            and r.get("session") == turn["session"]
-                            and not r.get("reference")
-                        ),
-                        None,
-                    )
-                    if previous and previous["role"] == "mate":
-                        notes.prompted.extend(term for term in words if contains(previous["text"], term))
+                    notes.prompted = [
+                        term
+                        for term in words
+                        if prompt and (contains(prompt, term) or term in notes.prompted)
+                    ]
                     self.db.usage([term for term in notes.correct if term in words], notes.prompted)
                 if self.p.remember:
                     for key in notes.resolved_followups:

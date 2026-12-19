@@ -2,6 +2,7 @@ import type { Row } from "./types";
 declare global {
   interface Window {
     LMNative?: {
+      speak: (text: string, language: string, speed: number) => void;
       saveFile: (name: string, blob: string) => void;
       article: (url: string) => void;
       notifications: () => void;

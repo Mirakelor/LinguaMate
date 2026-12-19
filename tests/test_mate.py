@@ -523,6 +523,16 @@ async def test_prompted_words_cannot_grant_independent_credit(m):
     assert not m.db.one(i)["days"]
 
 
+async def test_due_word_alone_is_not_a_spoken_hint(m):
+    card = m.db.save("hike")
+    m.api.ask = AsyncMock(return_value=Notes(correct=["hike"], prompted=["hike"]))
+    turn = m.new_turn("user", "Yesterday I went for a hike.", "s")
+    await asyncio.gather(*m.jobs)
+    assert m.db.one(turn)["notes"]["prompted"] == []
+    assert m.db.one(card)["stage"] == 4
+    assert len(m.db.one(card)["days"]) == 1
+
+
 async def test_private_backup_restore_and_clear(m):
     enable(m, recordings=True)
     m.db.save("think")

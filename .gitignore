@@ -21,6 +21,12 @@ local.properties
 *.keystore
 *.p12
 *.mobileprovision
+*.sqlite*
+*.lmbackup
+*.wav
+*.aiff
+*.pem
+*.p8
 release/
 bundle/
 LinguaMate.app/Contents/MacOS/

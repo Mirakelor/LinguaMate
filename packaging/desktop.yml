@@ -17,8 +17,8 @@ mac:
   icon: LinguaMate.app/Contents/Resources/Momo.icns
   category: public.app-category.education
   target: dmg
-  identity: "-"
-  hardenedRuntime: false
+  hardenedRuntime: true
+  notarize: true
   extendInfo:
     NSMicrophoneUsageDescription: Enable voice conversations and pronunciation practice.
     NSCameraUsageDescription: Share your camera with Momo during a call.

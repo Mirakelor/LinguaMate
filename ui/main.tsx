@@ -263,7 +263,7 @@ function App() {
     const off = desktop.onPage(go);
     const pause = desktop.onPause(() => {
       current.current?.close();
-      speechSynthesis.cancel();
+      window.speechSynthesis?.cancel();
     });
     const error = (e: PromiseRejectionEvent) => {
       e.preventDefault();

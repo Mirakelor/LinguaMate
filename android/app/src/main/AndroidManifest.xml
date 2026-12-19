@@ -9,6 +9,9 @@
   <uses-feature android:name="android.hardware.camera" android:required="false"/>
   <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
   <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+  <queries>
+    <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
+  </queries>
   <application android:name=".MateApp" android:allowBackup="false" android:label="LinguaMate" android:icon="@drawable/icon"
       android:networkSecurityConfig="@xml/network" android:theme="@style/AppTheme">
     <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize">
