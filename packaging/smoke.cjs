@@ -29,9 +29,9 @@ async function phone() {
     if (await more.isVisible()) await more.click();
     await page.locator("aside").getByText("Settings").click();
     await page.getByText("Allow notifications").waitFor();
-    await page.getByText("On this device").waitFor();
-    assert.equal(await page.getByLabel("Learning language").inputValue(), "fr");
-    assert.equal(await page.getByLabel("Native language").inputValue(), "es");
+    await page.getByRole("heading", { name: "On this device", exact: true }).waitFor();
+    assert.equal(await page.getByLabel("Learning language", { exact: true }).inputValue(), "fr");
+    assert.equal(await page.getByLabel("Native language", { exact: true }).inputValue(), "es");
     console.log("Android settings and native bridge passed.");
   } finally {
     await device.close();
